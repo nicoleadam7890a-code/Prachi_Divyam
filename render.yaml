@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: prachi-divyam-wedding
+    runtime: static
+    buildCommand: test -f dist/index.html
+    staticPublishPath: ./dist
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive, noimageindex
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer

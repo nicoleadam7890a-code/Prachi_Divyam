@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Prachi &amp; Divyam">
+  <meta name="theme-color" content="#f4dfc6">
+  <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Prachi and Divyam invite you to celebrate their wedding in February 2027.">
+  <title>Prachi &amp; Divyam · Wedding Invitation</title>
+  <link rel="icon" type="image/webp" href="./assets/seal.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./js/animation.js" defer></script>
+  <script src="./js/invitation.js" defer></script>
+</head>
+<body>
+  <main id="invitation" class="folio" data-state="sealed" aria-roledescription="carousel" aria-label="Prachi and Divyam’s wedding invitation">
+    <h1 class="sr">Prachi &amp; Divyam · Wedding invitation</h1>
+    <div id="frame">
+      <canvas id="aura" width="36" height="64" aria-hidden="true"></canvas>
+      <div id="card">
+        <canvas id="page" width="756" height="1344" aria-hidden="true"></canvas>
+        <button type="button" id="reveal" hidden aria-label="Reveal the wedding date"></button>
+      </div>
+      <div class="paper" aria-hidden="true"></div>
+      <div id="folds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <canvas id="sealArt" width="756" height="1344" aria-hidden="true"></canvas>
+      <button type="button" id="open" aria-label="Open Prachi and Divyam’s wedding invitation">
+        <span class="hint">Tap the seal to open</span>
+      </button>
+      <p id="status" class="sr" aria-live="polite" aria-atomic="true"></p>
+    </div>
+    <nav class="controls" aria-label="Invitation pages" inert>
+      <span class="swipe" aria-hidden="true">Swipe up to explore</span>
+      <div id="progress" aria-hidden="true"></div>
+      <button id="previous" type="button">Back</button>
+      <div id="steps" role="group" aria-label="Jump to a page"></div>
+      <button id="next" type="button">Next</button>
+      <button id="play" type="button" aria-label="Pause slideshow">
+        <svg viewBox="0 0 24 24" class="pause" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        <svg viewBox="0 0 24 24" class="start" aria-hidden="true"><path d="M7 4.6a.65.65 0 0 1 1-.57l12 7.4a.65.65 0 0 1 0 1.14L8 19.97A.65.65 0 0 1 7 19.4Z"/></svg>
+      </button>
+    </nav>
+  </main>
+  <section id="plain" hidden aria-label="Invitation cards">
+    <img src="./assets/1.webp" alt="Prachi and Divyam. 4, 9 and 10 February 2027. Noida and Greater Noida.">
+    <img src="./assets/2.webp" alt="The Verma family invites you to celebrate the wedding of Prachi and Divyam.">
+    <img src="./assets/3.webp" alt="Engagement and Lagan on 4 February 2027 at 5 PM, dinner at 8 PM. The Govishan Heritage, Bazpur Road, Kashipur, Uttarakhand 244713.">
+    <img src="./assets/4.webp" alt="Wedding ceremony on 10 February 2027 at 7 PM, dinner at 8 PM. Aarambh Hotel and Banquet, Plot 362, Milak Lachhi, Greater Noida, Uttar Pradesh 203207.">
+    <img src="./assets/5.webp" alt="With best compliments from the Verma family. RSVP to Munesh Kr. Verma, 9971714228, Ritik Verma, 9266344262, Mohan Verma, 8006759191 or Saurabh Verma, 7248157723.">
+  </section>
+  <noscript><style>#invitation{display:none}#plain[hidden]{display:block!important}body{display:block;overflow:auto}</style></noscript>
+</body>
+</html>
