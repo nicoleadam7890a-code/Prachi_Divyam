@@ -1,6 +1,6 @@
 # Prachi & Divyam
 
-This portrait wedding invitation runs in a phone browser. All five cards, the sealed envelope and the fonts are included. The animations run in JavaScript and CSS. No video, audio files, external libraries, API keys or server are required.
+This portrait wedding invitation runs in a phone browser. All six cards, the sealed envelope and the fonts are included. The animations run in JavaScript and CSS. No video, audio files, external libraries, API keys or server are required.
 
 ## Deploy to Render
 
@@ -28,7 +28,7 @@ The page respects the device's reduced motion preference. With that preference e
 ## Where to edit
 
 - `dist/js/invitation.js` starts with the date in India time, reading times, autoplay option and scroll speed. Times are in seconds. The countdown targets 10 February 2027 at 7 PM IST.
-- `dist/assets/1.webp` through `5.webp` are the original cards in order. The date reveal is an animated interlude between cards 1 and 2. If you change the art, update the matching image description in `dist/index.html`.
+- `dist/assets/1.webp` through `5.webp` are the original cards in order. `dist/assets/6.webp` is the background for the venue locations page after RSVP, with Google Maps links and copy-address buttons overlaid in `dist/index.html`. The date reveal is an animated interlude between cards 1 and 2. If you change the art, update the matching image description in `dist/index.html`.
 - `dist/js/animation.js` draws the water, lights, petals, seal and scratch effect. Their coordinates match the original 756 × 1344 artwork.
 - `dist/style.css` controls phone sizing, safe areas, type and the envelope folds.
 - Cormorant Garamond is included under the SIL Open Font License in `dist/assets/FONT-LICENSE.txt`.

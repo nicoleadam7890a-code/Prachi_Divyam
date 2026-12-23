@@ -11,14 +11,16 @@ function Invitation(images, paper, wax, create, folds, overlay) {
     H + AH,
     2 * H + AH,
     3 * H + AH,
-    4 * H + AH
+    4 * H + AH,
+    5 * H + AH
   ];
   const cards = [
     0,
     pos[2],
     pos[3],
     pos[4],
-    pos[5]
+    pos[5],
+    pos[6]
   ];
   let seed = 91823;
   const rand = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
@@ -754,7 +756,115 @@ function Invitation(images, paper, wax, create, folds, overlay) {
     });
   }, 1.5);
   const mask = create(1134, 270), brush = mask.getContext('2d');
-  let strip;
+  let strip, locationOverlay;
+
+  function pinMedallion(c, x, y, r = 24) {
+    c.save();
+    c.translate(x, y);
+    c.shadowBlur = 8;
+    c.shadowColor = '#6f3b0e2e';
+    c.shadowOffsetY = 3;
+    disc(c, 0, 0, r, '#b88540');
+    c.restore();
+    disc(c, x, y, r - 2.5, '#fff8ea');
+    c.save();
+    c.translate(x, y);
+    c.strokeStyle = '#9c6429';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(0, 0, r - 5, 0, T);
+    c.stroke();
+    c.fillStyle = '#965a22';
+    c.beginPath();
+    c.moveTo(0, 11.5);
+    c.bezierCurveTo(-5, 5.5, -8.2, 1.2, -8.2, -2.5);
+    c.arc(0, -2.5, 8.2, PI, 0, false);
+    c.bezierCurveTo(8.2, 1.2, 5, 5.5, 0, 11.5);
+    c.closePath();
+    c.fill();
+    disc(c, 0, -2.5, 3.1, '#fff8ea');
+    c.restore();
+  }
+
+  function makeLocationOverlay() {
+    const venues = [
+      {
+        y: 298,
+        h: 328,
+        event: 'ENGAGEMENT & LAGAN',
+        time: '4 February 2027  ·  5 PM Onwards  ·  Dinner 8 PM',
+        name: 'The Govishan Heritage',
+        line1: 'Bazpur Rd, Kashipur',
+        line2: 'Uttarakhand 244713'
+      },
+      {
+        y: 726,
+        h: 332,
+        event: 'WEDDING CEREMONY',
+        time: '10 February 2027  ·  7 PM Onwards  ·  Dinner 8 PM',
+        name: 'Aarambh Hotel & Banquet',
+        line1: 'Plot No. 362, Milak Lachchhi',
+        line2: 'Greater Noida, Uttar Pradesh 203207'
+      }
+    ];
+    return layer(W, H, (c) => {
+      const glint = grad(c.createLinearGradient(64, 298, 692, 1058), [
+        [0, '#8f5824'],
+        [.26, '#dfa85d'],
+        [.5, '#8f5824'],
+        [.76, '#e0b46b'],
+        [1, '#9d662b']
+      ]);
+      flourish(c, X, 126, 86);
+      label(c, 'DIRECTIONS & MAPS', 174, 19, 'bold', burnish, X, 5);
+      label(c, 'Venue Locations', 240, 68, 'italic', darkInk);
+
+      for (const v of venues) {
+        const x = 64, w = W - 128;
+        c.save();
+        c.shadowBlur = 16;
+        c.shadowColor = '#6b380c24';
+        c.shadowOffsetY = 6;
+        const fill = grad(c.createLinearGradient(x, v.y, x + w, v.y + v.h), [
+          [0, 'rgba(255,249,235,0.92)'],
+          [.5, 'rgba(255,253,247,0.94)'],
+          [1, 'rgba(250,236,210,0.91)']
+        ]);
+        plaque(c, x, v.y, w, v.h, fill);
+        c.restore();
+        plaque(c, x, v.y, w, v.h, null, glint, 1.5);
+        plaque(c, x + 7, v.y + 7, w - 14, v.h - 14, null, '#c99f62', .85);
+        pinMedallion(c, X, v.y, 24);
+        label(c, v.event, v.y + 52, 21, 'bold', burnish, X, 3.6);
+        label(c, v.time, v.y + 84, 23, 'italic', '#7c4f28');
+        line(c, X - 132, v.y + 106, X - 14, v.y + 106, '#cfa366', 1);
+        line(c, X + 14, v.y + 106, X + 132, v.y + 106, '#cfa366', 1);
+        c.save();
+        c.translate(X, v.y + 106);
+        c.rotate(PI / 4);
+        c.fillStyle = gilt;
+        c.fillRect(-3.4, -3.4, 6.8, 6.8);
+        c.restore();
+        label(c, v.name, v.y + 153, 42, '', darkInk);
+        label(c, v.line1, v.y + 189, 26, '', '#673919');
+        label(c, v.line2, v.y + 219, 26, '', '#673919');
+      }
+
+      line(c, X - 145, 663, X - 18, 663, '#cfa366', 1.15);
+      line(c, X + 18, 663, X + 145, 663, '#cfa366', 1.15);
+      disc(c, X - 151, 663, 2.2, gilt);
+      disc(c, X + 151, 663, 2.2, gilt);
+      c.save();
+      c.translate(X, 663);
+      c.rotate(PI / 4);
+      c.fillStyle = gilt;
+      c.fillRect(-5, -5, 10, 10);
+      c.fillStyle = '#fff8ea';
+      c.fillRect(-2.4, -2.4, 4.8, 4.8);
+      c.restore();
+      label(c, 'We look forward to celebrating with you', 1114, 26, 'italic', '#754720');
+    }, 1.5);
+  }
 
   function scratchLine(c, x, y, xx, yy, r = 41) {
     c.lineWidth = r * 2;
@@ -925,6 +1035,15 @@ function Invitation(images, paper, wax, create, folds, overlay) {
       [539, 138, 14],
       [156, 170, 22],
       [102, 226, 18]
+    ],
+    [
+      [608, 162, 32],
+      [101, 224, 15],
+      [228, 1316, 16],
+      [274, 1283, 12],
+      [482, 1283, 12],
+      [528, 1316, 16],
+      [378, 1244, 24]
     ]
   ];
   const bulbs = [
@@ -1007,6 +1126,7 @@ function Invitation(images, paper, wax, create, folds, overlay) {
       [583, 219],
       [611, 223]
     ],
+    [],
     []
   ];
   const gems = [
@@ -1073,6 +1193,16 @@ function Invitation(images, paper, wax, create, folds, overlay) {
       [491, 793],
       [376, 712],
       [104, 232]
+    ],
+    [
+      [102, 232],
+      [608, 148],
+      [147, 136],
+      [117, 1086],
+      [640, 1086],
+      [378, 1222],
+      [228, 1312],
+      [528, 1312]
     ]
   ];
   const spray = Array.from({
@@ -1193,6 +1323,10 @@ function Invitation(images, paper, wax, create, folds, overlay) {
     c.rect(0, -.25, W, H + .5);
     c.clip();
     c.drawImage(images[i], 0, -.17, W, H + .34);
+    if (i === 5) {
+      if (!locationOverlay) locationOverlay = makeLocationOverlay();
+      c.drawImage(locationOverlay, 0, 0, W, H);
+    }
     if (!adv) {
       c.restore();
       return;
@@ -1217,6 +1351,11 @@ function Invitation(images, paper, wax, create, folds, overlay) {
         line(c, 378 - w + 10 * sin(t + 4 * j), y, 378 + w + 10 * sin(t + 4 * j), y, 'rgba(255,235,170,' + (.3 + .24 * sin(t * 2.1 + j * 2.4)) + ')', 1.3);
       }
       shine(c, 378, 1254, 214, .21 + .08 * sin(t * 1.7));
+    } else if (i === 5) {
+      water(c, 378, 1244, 42, 16, t, false);
+      water(c, 314, 1264, 16, 6, t + .24, false);
+      water(c, 442, 1264, 16, 6, t + .12, false);
+      shine(c, 608, 162, 95, .18 + .08 * sin(1.3 * t));
     }
     c.save();
     c.globalCompositeOperation = 'source-over';
@@ -1251,15 +1390,15 @@ function Invitation(images, paper, wax, create, folds, overlay) {
     petals.forEach((p, j) => {
       let { u, v, s, a, z, side, speed } = p;
       const y = (v * (H + 90) + t * speed) % (H + 90) - 45;
-      let margin = [169, 111, 156, 114, 137][i];
+      let margin = [169, 111, 156, 114, 137, 82][i];
       const x0 = margin * u + 47 * sin(.9 * t + a) + 17 * sin(t * 1.81 + T * z), x = side ? W - x0 : x0;
       if (x < -23 || x > W + 23) return;
-      const onType = i === 0 ? y > 392 && y < 707 : i === 1 ? y > 181 && y < 893 : i === 2 ? y > 384 && y < 648 : i === 3 ? y > 645 && y < 1048 : y > 290 && y < 1282;
-      const textArea = i === 1 ? 11 : i === 3 ? 93 : i === 0 ? 158 : i === 2 ? 146 : 184;
+      const onType = i === 0 ? y > 392 && y < 707 : i === 1 ? y > 181 && y < 893 : i === 2 ? y > 384 && y < 648 : i === 3 ? y > 645 && y < 1048 : i === 5 ? y > 155 && y < 1135 : y > 290 && y < 1282;
+      const textArea = i === 1 ? 11 : i === 3 ? 93 : i === 0 ? 158 : i === 2 ? 146 : i === 5 ? 58 : 184;
       let alpha = (.55 + .37 * z) * (onType ? 1 - during(x0, textArea - 32, textArea + 7) : 1);
       if (i === 3 && j % 3) alpha = 0;
       if (alpha < .024) return;
-      let h = i === 4 || i === 3 ? 2 : p.j === 2 && i === 0 ? 1 : p.j;
+      let h = i === 4 || i === 3 || i === 5 ? 2 : p.j === 2 && i === 0 ? 1 : p.j;
       flower(c, x, y, a + .73 * t + .48 * sin(t * 1.6 + a), s, .1 + a + 2.2 * t + sin(t * 1.4) * .5, h, alpha);
     });
     for(let j = 0; j < dust.length; j++){
@@ -1282,7 +1421,7 @@ function Invitation(images, paper, wax, create, folds, overlay) {
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = 'low';
     if (opening > 2.8) {
-      for(let j = 0; j < 5; j++){
+      for(let j = 0; j < cards.length; j++){
         const y = cards[j] - scroll;
         if (y >= H || y <= -H) continue;
         c.save();

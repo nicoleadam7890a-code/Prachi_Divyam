@@ -24,6 +24,32 @@
       <div id="card">
         <canvas id="page" width="756" height="1344" aria-hidden="true"></canvas>
         <button type="button" id="reveal" hidden aria-label="Reveal the wedding date"></button>
+        <div id="actionsClip">
+          <div id="locationActions" hidden role="group" aria-label="Directions and addresses">
+            <div class="loc-row loc-row--engagement">
+              <a class="loc-btn loc-btn--map" href="https://www.google.com/maps/search/?api=1&amp;query=The+Govishan+Heritage%2C+Bazpur+Rd%2C+Kashipur%2C+Uttarakhand+244713" target="_blank" rel="noopener noreferrer" aria-label="Open The Govishan Heritage in Google Maps">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A6.8 6.8 0 0 0 5.2 9c0 4.86 5.64 11.4 6.26 12.1a.72.72 0 0 0 1.08 0C13.16 20.4 18.8 13.86 18.8 9A6.8 6.8 0 0 0 12 2.2Zm0 9.4A2.6 2.6 0 1 1 14.6 9 2.6 2.6 0 0 1 12 11.6Z"/></svg>
+                <span>Open in Maps</span>
+              </a>
+              <button type="button" class="loc-btn loc-btn--copy" data-address="The Govishan Heritage, Bazpur Rd, Kashipur, Uttarakhand 244713" data-venue="The Govishan Heritage" aria-label="Copy The Govishan Heritage address">
+                <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h9a2 2 0 0 1 2 2v11h-2V5H9V3ZM6 7h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm0 2v10h9V9H6Z"/></svg>
+                <svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.55 18.2-5.6-5.6 1.4-1.4 4.2 4.2 9.1-9.1 1.4 1.4Z"/></svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <div class="loc-row loc-row--wedding">
+              <a class="loc-btn loc-btn--map" href="https://www.google.com/maps/search/?api=1&amp;query=Aarambh+Hotel+%26+Banquet%2C+Plot+No.+362%2C+Milak+Lachchhi%2C+Greater+Noida%2C+Uttar+Pradesh+203207" target="_blank" rel="noopener noreferrer" aria-label="Open Aarambh Hotel &amp; Banquet in Google Maps">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A6.8 6.8 0 0 0 5.2 9c0 4.86 5.64 11.4 6.26 12.1a.72.72 0 0 0 1.08 0C13.16 20.4 18.8 13.86 18.8 9A6.8 6.8 0 0 0 12 2.2Zm0 9.4A2.6 2.6 0 1 1 14.6 9 2.6 2.6 0 0 1 12 11.6Z"/></svg>
+                <span>Open in Maps</span>
+              </a>
+              <button type="button" class="loc-btn loc-btn--copy" data-address="Aarambh Hotel &amp; Banquet, Plot No. 362, Milak Lachchhi, Greater Noida, Uttar Pradesh 203207" data-venue="Aarambh Hotel &amp; Banquet" aria-label="Copy Aarambh Hotel &amp; Banquet address">
+                <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h9a2 2 0 0 1 2 2v11h-2V5H9V3ZM6 7h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm0 2v10h9V9H6Z"/></svg>
+                <svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.55 18.2-5.6-5.6 1.4-1.4 4.2 4.2 9.1-9.1 1.4 1.4Z"/></svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="paper" aria-hidden="true"></div>
       <div id="folds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -51,6 +77,27 @@
     <img src="./assets/3.webp" alt="Engagement and Lagan on 4 February 2027 at 5 PM, dinner at 8 PM. The Govishan Heritage, Bazpur Road, Kashipur, Uttarakhand 244713.">
     <img src="./assets/4.webp" alt="Wedding ceremony on 10 February 2027 at 7 PM, dinner at 8 PM. Aarambh Hotel and Banquet, Plot 362, Milak Lachhi, Greater Noida, Uttar Pradesh 203207.">
     <img src="./assets/5.webp" alt="With best compliments from the Verma family. RSVP to Munesh Kr. Verma, 9971714228, Ritik Verma, 9266344262, Mohan Verma, 8006759191 or Saurabh Verma, 7248157723.">
+    <figure class="plain-location">
+      <img src="./assets/6.webp" alt="Venue locations. Engagement and Lagan at The Govishan Heritage, Bazpur Rd, Kashipur, Uttarakhand 244713 on 4 February 2027 at 5 PM. Wedding ceremony at Aarambh Hotel and Banquet, Plot No. 362, Milak Lachchhi, Greater Noida, Uttar Pradesh 203207 on 10 February 2027 at 7 PM.">
+      <figcaption class="plain-location__body">
+        <p class="plain-location__eyebrow">Directions &amp; Maps</p>
+        <h2>Venue Locations</h2>
+        <div class="plain-venue">
+          <p class="plain-venue__event">Engagement &amp; Lagan</p>
+          <p class="plain-venue__time">4 February 2027 &middot; 5 PM Onwards &middot; Dinner 8 PM</p>
+          <h3>The Govishan Heritage</h3>
+          <p>Bazpur Rd, Kashipur<br>Uttarakhand 244713</p>
+          <a class="loc-btn loc-btn--map" href="https://www.google.com/maps/search/?api=1&amp;query=The+Govishan+Heritage%2C+Bazpur+Rd%2C+Kashipur%2C+Uttarakhand+244713" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+        </div>
+        <div class="plain-venue">
+          <p class="plain-venue__event">Wedding Ceremony</p>
+          <p class="plain-venue__time">10 February 2027 &middot; 7 PM Onwards &middot; Dinner 8 PM</p>
+          <h3>Aarambh Hotel &amp; Banquet</h3>
+          <p>Plot No. 362, Milak Lachchhi<br>Greater Noida, Uttar Pradesh 203207</p>
+          <a class="loc-btn loc-btn--map" href="https://www.google.com/maps/search/?api=1&amp;query=Aarambh+Hotel+%26+Banquet%2C+Plot+No.+362%2C+Milak+Lachchhi%2C+Greater+Noida%2C+Uttar+Pradesh+203207" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+        </div>
+      </figcaption>
+    </figure>
   </section>
   <noscript><style>#invitation{display:none}#plain[hidden]{display:block!important}body{display:block;overflow:auto}</style></noscript>
 </body>

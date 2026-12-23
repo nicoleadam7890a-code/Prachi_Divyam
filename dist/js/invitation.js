@@ -4,9 +4,9 @@ const settings = {
   autoplay: true,
   openingDuration: 3.9,
   scrollDuration: 1.65,
-  // Cover, date interlude, family, engagement, wedding, RSVP.
-  readingTime: [5.8, 7.8, 10.5, 8.2, 9.0, 9.0],
-  pageNames: ["Cover", "Save the date", "Invitation", "Engagement and Lagan", "Wedding ceremony", "RSVP"]
+  // Cover, date interlude, family, engagement, wedding, RSVP, locations.
+  readingTime: [5.8, 7.8, 10.5, 8.2, 9.0, 9.0, 10.0],
+  pageNames: ["Cover", "Save the date", "Invitation", "Engagement and Lagan", "Wedding ceremony", "RSVP", "Locations"]
 };
 
 (() => {
@@ -17,6 +17,7 @@ const settings = {
   const frame = byId("frame");
   const seal = byId("open");
   const reveal = byId("reveal");
+  const locationActions = byId("locationActions");
   const play = byId("play");
   const next = byId("next");
   const back = byId("previous");
@@ -233,6 +234,10 @@ const settings = {
       aura.drawImage(page, 0, 0, 36, 64);
       auraOffset = scroll;
     }
+    const locY = pos[limit] - scroll;
+    const showLoc = mode === "open" && opening > 2.8 && locY < 1344 && locY > -1344;
+    locationActions.hidden = !showLoc;
+    if (showLoc) locationActions.style.transform = "translateY(" + (locY * 100 / 1344) + "%)";
     const completion = playing && !transition ? hold / settings.readingTime[slide] : 0;
     progress.style.transform = "scaleX(" + clamp(completion) + ")";
     dirty = false;
@@ -294,7 +299,7 @@ const settings = {
   }
 
   frame.addEventListener("pointerdown", event => {
-    if (mode !== "open" || event.target.closest("nav") || !event.isPrimary || event.button !== 0) return;
+    if (mode !== "open" || event.target.closest("nav") || event.target.closest("#locationActions") || !event.isPrimary || event.button !== 0) return;
     if (window.visualViewport && window.visualViewport.scale > 1.05) return;
     const p = point(event);
     const onDate = slide === 1 && !transition && !unsealing && foil < 1;
@@ -401,6 +406,41 @@ const settings = {
 
   seal.addEventListener("click", event => start(event.detail === 0));
   reveal.addEventListener("click", event => { if (event.detail === 0) liftGold(); });
+  locationActions.querySelectorAll(".loc-btn--map").forEach(link => {
+    link.addEventListener("click", () => {
+      if (playing) { playing = false; pausedEffects = true; updateControls(); }
+    });
+  });
+  locationActions.querySelectorAll(".loc-btn--copy").forEach(btn => {
+    let timer = 0;
+    btn.addEventListener("click", async () => {
+      const address = btn.dataset.address;
+      const venue = btn.dataset.venue;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(address);
+        ok = true;
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = address;
+        area.setAttribute("readonly", "");
+        area.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+        document.body.append(area);
+        area.select();
+        ok = document.execCommand("copy");
+        area.remove();
+      }
+      if (!ok) return;
+      clearTimeout(timer);
+      btn.classList.add("copied");
+      btn.querySelector(".copy-label").textContent = "Copied";
+      status.textContent = venue + " address copied.";
+      timer = setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.querySelector(".copy-label").textContent = "Copy";
+      }, 2000);
+    });
+  });
   play.addEventListener("click", toggle);
   back.addEventListener("click", () => move(slide - 1));
   next.addEventListener("click", advance);
