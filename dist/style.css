@@ -146,6 +146,73 @@ button:focus-visible { outline: 2px solid #76441e; outline-offset: -3px; }
   background: linear-gradient(145deg, #f6fbf0, #e3edd8);
 }
 .loc-btn:focus-visible { outline: 2px solid #76441e; outline-offset: 2px; }
+#music {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(10px + var(--bottom));
+  z-index: 6;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 0; border-radius: 999px;
+  transition: opacity .35s ease, transform .2s ease;
+}
+#music:active { transform: scale(.94); }
+#music:focus-visible { outline: 2px solid #76441e; outline-offset: 3px; }
+.dial {
+  position: relative; width: 48px; height: 48px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px #3c210b44, 0 0 0 1px #fff3d699;
+  background: #4e2d14;
+}
+.dial-ring {
+  position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px);
+  transform: rotate(-90deg); pointer-events: none;
+}
+.dial-track {
+  fill: none; stroke: #fff2d499; stroke-width: 2.2;
+}
+.dial-progress {
+  fill: none; stroke: #d7a14e; stroke-width: 2.6; stroke-linecap: round;
+  stroke-dasharray: 160.22; stroke-dashoffset: 160.22;
+}
+.dial-disc {
+  position: absolute; inset: 2px; border-radius: 50%;
+  background:
+    conic-gradient(from 0deg, #6d411c 0deg, #b8843b 42deg, #f3d28f 68deg, #74461f 118deg, #512e13 180deg, #b8843b 224deg, #f3d28f 250deg, #74461f 300deg, #6d411c 360deg),
+    repeating-radial-gradient(circle at center, #0000 0 2px, #2b150644 2px 3px);
+  background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 1px #ffe7ae88, inset 0 0 6px #2a140680;
+  animation: spinDial 5.5s linear infinite;
+  animation-play-state: paused;
+}
+.dial-disc::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, transparent 0 2.5px, #fff1ca26 2.5px 3.3px);
+}
+#music.playing .dial-disc { animation-play-state: running; }
+#music.playing .dial-track { stroke: #fff4dcbb; }
+#music.missing { opacity: .72; }
+.dial-center {
+  position: relative; z-index: 1;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fffbf0, #eed4a4);
+  border: 1px solid #9c6528;
+  color: #5e3415;
+  box-shadow: 0 1px 3px #2b150666;
+}
+.dial-center svg { width: 12px; height: 12px; fill: currentColor; }
+#music.playing .icon-play, #music.paused .icon-pause { display: none; }
+#music.playing .icon-pause, #music.paused .icon-play { display: block; }
+#music.paused .icon-play { margin-left: 1px; }
+.dial-time {
+  min-width: 34px; padding: 1px 6px; border-radius: 999px;
+  background: #fff6e6e6; border: 1px solid #b8854099;
+  box-shadow: 0 2px 6px #3c210b22;
+  font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: .03em;
+  font-variant-numeric: tabular-nums; color: #5e3415;
+}
+@keyframes spinDial { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 #plain { width: min(100%, 580px); margin: auto; }
 #plain img { width: 100%; height: auto; display: block; }
 .plain-location {
