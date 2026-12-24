@@ -1,6 +1,6 @@
 # Prachi & Divyam
 
-This portrait wedding invitation runs in a phone browser. All six cards, the sealed envelope and the fonts are included. The animations run in JavaScript and CSS. No video, audio files, external libraries, API keys or server are required.
+This portrait wedding invitation runs in a phone browser. All six cards, the sealed envelope, the fonts and the background song (`dist/assets/Aaj Sajeya Goldie Sohel 128 Kbps.mp3`) are included. The animations run in JavaScript and CSS. No video, external libraries, API keys or server are required.
 
 ## Deploy to Render
 

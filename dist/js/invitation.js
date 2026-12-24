@@ -2,6 +2,8 @@
 const settings = {
   wedding: "2027-02-10T19:00:00+05:30",
   openingDuration: 3.9,
+  songTitle: "Aaj Sajeya",
+  songStart: 0,
   pageNames: ["Cover", "Save the date", "Invitation", "Engagement and Lagan", "Wedding ceremony", "RSVP", "Locations"]
 };
 
@@ -14,6 +16,11 @@ const settings = {
   const seal = byId("open");
   const reveal = byId("reveal");
   const locationActions = byId("locationActions");
+  const song = byId("song");
+  const musicBtn = byId("music");
+  const songTime = byId("songTime");
+  const dialProgress = musicBtn.querySelector(".dial-progress");
+  const DIAL_CIRCUMFERENCE = 2 * Math.PI * 25.5;
   const status = byId("status");
   const cards = [...document.querySelectorAll("#plain img")];
   const descriptions = cards.map(card => card.alt);
@@ -38,6 +45,72 @@ const settings = {
   let foil = 0, unsealing = false, strokes = [], coverage = new Set();
   let seconds = 0, dirty = true;
   let openPending = false;
+  let songMissing = false, lastSongSecond = -1;
+
+  function formatTime(sec) {
+    const total = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return m + ":" + String(s).padStart(2, "0");
+  }
+
+  function updateSongUI() {
+    const playing = !song.paused && !song.ended && !songMissing;
+    musicBtn.classList.toggle("playing", playing);
+    musicBtn.classList.toggle("paused", !playing);
+    musicBtn.classList.toggle("missing", songMissing);
+    musicBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    const label = songMissing ?
+      settings.songTitle + " audio file could not be loaded" :
+      (playing ? "Pause " : "Play ") + settings.songTitle;
+    musicBtn.setAttribute("aria-label", label);
+    musicBtn.title = label;
+    const t = Math.max(0, song.currentTime || 0);
+    const sec = Math.floor(t);
+    if (sec !== lastSongSecond) {
+      songTime.textContent = formatTime(t);
+      lastSongSecond = sec;
+    }
+    const dur = song.duration;
+    const frac = dur && isFinite(dur) && dur > 0 ? clamp(t / dur) : 0;
+    dialProgress.style.strokeDashoffset = (DIAL_CIRCUMFERENCE * (1 - frac)).toFixed(2);
+  }
+
+  function playSong(fromStart = false) {
+    if (songMissing) {
+      updateSongUI();
+      return;
+    }
+    if (fromStart) {
+      try { song.currentTime = settings.songStart; } catch {}
+    }
+    const attempt = song.play();
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(updateSongUI).catch(() => {
+        if (song.error) songMissing = true;
+        updateSongUI();
+      });
+    } else {
+      updateSongUI();
+    }
+  }
+
+  function toggleSong() {
+    if (songMissing) {
+      status.textContent = "Could not load " + settings.songTitle + " audio file.";
+      updateSongUI();
+      return;
+    }
+    if (song.paused) playSong(false);
+    else { song.pause(); updateSongUI(); }
+  }
+
+  function resetSong() {
+    song.pause();
+    try { song.currentTime = settings.songStart; } catch {}
+    lastSongSecond = -1;
+    updateSongUI();
+  }
 
   function fallback() {
     cancelAnimationFrame(frameID);
@@ -63,6 +136,7 @@ const settings = {
 
   function updateControls(announce = false) {
     const ready = mode === "open";
+    musicBtn.hidden = mode === "sealed";
     reveal.hidden = !(ready && slide === 1 && !transition && foil < 1);
     if (announce && ready) {
       status.textContent = slide === 1 && foil === 1 ?
@@ -79,8 +153,10 @@ const settings = {
     }
     mode = main.dataset.state = "opening";
     seal.hidden = true;
+    musicBtn.hidden = false;
     opening = reduced.matches ? 5 : 0.01;
     previousTime = performance.now();
+    playSong(true);
     dirty = true;
   }
 
@@ -98,6 +174,7 @@ const settings = {
     coverage.clear();
     mode = main.dataset.state = "sealed";
     seal.hidden = false;
+    resetSong();
     status.textContent = "";
     updateControls();
     seal.focus({preventScroll: true});
@@ -182,6 +259,7 @@ const settings = {
     previousTime = now;
     const moving = transition || gesture || unsealing || mode === "opening";
     tick(dt);
+    if (!song.paused) updateSongUI();
     const animating = !reduced.matches;
     const due = now - lastRender > (mode === "sealed" ? 32 : 15);
     if (dirty || moving || (animating && due)) {
@@ -231,7 +309,7 @@ const settings = {
   }
 
   frame.addEventListener("pointerdown", event => {
-    if (mode !== "open" || event.target.closest("#locationActions") || !event.isPrimary || event.button !== 0) return;
+    if (mode !== "open" || event.target.closest("#locationActions") || event.target.closest("#music") || !event.isPrimary || event.button !== 0) return;
     if (window.visualViewport && window.visualViewport.scale > 1.05) return;
     const p = point(event);
     const onDate = slide === 1 && !transition && !unsealing && foil < 1;
@@ -332,6 +410,16 @@ const settings = {
   });
 
   seal.addEventListener("click", () => start());
+  musicBtn.addEventListener("click", toggleSong);
+  song.addEventListener("play", updateSongUI);
+  song.addEventListener("pause", updateSongUI);
+  song.addEventListener("timeupdate", updateSongUI);
+  song.addEventListener("loadedmetadata", updateSongUI);
+  song.addEventListener("error", () => { songMissing = true; updateSongUI(); }, true);
+  song.addEventListener("ended", () => {
+    song.currentTime = settings.songStart;
+    playSong(false);
+  });
   reveal.addEventListener("click", event => { if (event.detail === 0) liftGold(); });
   locationActions.querySelectorAll(".loc-btn--copy").forEach(btn => {
     let timer = 0;
