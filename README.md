@@ -21,13 +21,13 @@ The published invitation displays the original RSVP numbers to anyone who can op
 
 ## Preview and use
 
-Open `dist/index.html` in a browser with the other files in place. Tap the P & D seal. The cards advance automatically. Swipe up or down to change pages and stop automatic scrolling. Tap the play control to resume. Scratch or tap the gold panels to reveal the wedding date and countdown. The date also reveals automatically during playback. Replay returns to the sealed envelope.
+Open `dist/index.html` in a browser with the other files in place. Tap the P & D seal to open. Swipe up or down (or scroll / use the arrow keys) to move between pages at your own pace. Scratch or tap the gold panels to reveal the wedding date and countdown. Press Escape to return to the sealed envelope.
 
 The page respects the device's reduced motion preference. With that preference enabled, the envelope opens immediately and you can advance the cards at your own pace.
 
 ## Where to edit
 
-- `dist/js/invitation.js` starts with the date in India time, reading times, autoplay option and scroll speed. Times are in seconds. The countdown targets 10 February 2027 at 7 PM IST.
+- `dist/js/invitation.js` starts with the wedding date in India time, opening duration, and page names. Times are in seconds. The countdown targets 10 February 2027 at 7 PM IST.
 - `dist/assets/1.webp` through `5.webp` are the original cards in order. `dist/assets/6.webp` is the background for the venue locations page after RSVP, with Google Maps links and copy-address buttons overlaid in `dist/index.html`. The date reveal is an animated interlude between cards 1 and 2. If you change the art, update the matching image description in `dist/index.html`.
 - `dist/js/animation.js` draws the water, lights, petals, seal and scratch effect. Their coordinates match the original 756 × 1344 artwork.
 - `dist/style.css` controls phone sizing, safe areas, type and the envelope folds.

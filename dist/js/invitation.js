@@ -1,11 +1,7 @@
 /* Adjust the invitation here. Durations are in seconds. */
 const settings = {
   wedding: "2027-02-10T19:00:00+05:30",
-  autoplay: true,
   openingDuration: 3.9,
-  scrollDuration: 1.65,
-  // Cover, date interlude, family, engagement, wedding, RSVP, locations.
-  readingTime: [5.8, 7.8, 10.5, 8.2, 9.0, 9.0, 10.0],
   pageNames: ["Cover", "Save the date", "Invitation", "Engagement and Lagan", "Wedding ceremony", "RSVP", "Locations"]
 };
 
@@ -18,13 +14,7 @@ const settings = {
   const seal = byId("open");
   const reveal = byId("reveal");
   const locationActions = byId("locationActions");
-  const play = byId("play");
-  const next = byId("next");
-  const back = byId("previous");
-  const controls = main.querySelector("nav");
-  const progress = byId("progress");
   const status = byId("status");
-  const steps = byId("steps");
   const cards = [...document.querySelectorAll("#plain img")];
   const descriptions = cards.map(card => card.alt);
   descriptions.splice(1, 0, "Save the date. Scratch the gold or press Reveal the wedding date.");
@@ -32,7 +22,6 @@ const settings = {
   const wedding = Date.parse(settings.wedding);
   const limit = settings.pageNames.length - 1;
   const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
-  const ease = x => x * x * x * (10 + x * (6 * x - 15));
   const create = (w, h) => {
     const c = document.createElement("canvas");
     c.width = w;
@@ -44,20 +33,11 @@ const settings = {
   const ctx = page.getContext("2d", {alpha: false});
   let sealRatio = 1, auraOffset = -1;
   let art, pos, frameID = 0, previousTime = 0, lastRender = 0;
-  let mode = "sealed", playing = false, slide = 0, clock = 0, hold = 0;
+  let mode = "sealed", slide = 0, clock = 0;
   let opening = 0, scroll = 0, transition = null, gesture = null;
   let foil = 0, unsealing = false, strokes = [], coverage = new Set();
-  let seconds = 0, dirty = true, pausedEffects = false;
-  let openPending = false, keyboardOpening = false;
-  const dots = settings.pageNames.map((name, i) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.setAttribute("aria-label", name);
-    button.title = name;
-    button.addEventListener("click", () => move(i));
-    steps.append(button);
-    return button;
-  });
+  let seconds = 0, dirty = true;
+  let openPending = false;
 
   function fallback() {
     cancelAnimationFrame(frameID);
@@ -83,18 +63,6 @@ const settings = {
 
   function updateControls(announce = false) {
     const ready = mode === "open";
-    controls.toggleAttribute("inert", !ready);
-    back.disabled = slide === 0;
-    controls.querySelector(".swipe").textContent = slide === limit ? "Swipe down to go back" : "Swipe up to explore";
-    next.textContent = slide === limit ? "Replay" : "Next";
-    play.classList.toggle("paused", !playing);
-    const label = playing ? "Pause slideshow" : slide === limit ? "Replay invitation" : "Play slideshow";
-    play.setAttribute("aria-label", label);
-    play.title = label;
-    dots.forEach((button, i) => {
-      if (i === slide) button.setAttribute("aria-current", "step");
-      else button.removeAttribute("aria-current");
-    });
     reveal.hidden = !(ready && slide === 1 && !transition && foil < 1);
     if (announce && ready) {
       status.textContent = slide === 1 && foil === 1 ?
@@ -103,14 +71,12 @@ const settings = {
     dirty = true;
   }
 
-  function start(openedByKey = false) {
+  function start() {
     if (mode !== "sealed") return;
     if (!art) {
       openPending = true;
-      keyboardOpening = openedByKey;
       return;
     }
-    keyboardOpening = openedByKey;
     mode = main.dataset.state = "opening";
     seal.hidden = true;
     opening = reduced.matches ? 5 : 0.01;
@@ -121,16 +87,13 @@ const settings = {
   function finishOpening() {
     mode = main.dataset.state = "open";
     opening = 5;
-    hold = 0;
-    playing = settings.autoplay && !reduced.matches;
     updateControls(true);
-    if (keyboardOpening) next.focus({preventScroll: true});
   }
 
   function replay() {
     gesture = transition = null;
-    clock = opening = hold = scroll = slide = foil = 0;
-    playing = unsealing = pausedEffects = false;
+    clock = opening = scroll = slide = foil = 0;
+    unsealing = false;
     strokes = [];
     coverage.clear();
     mode = main.dataset.state = "sealed";
@@ -140,16 +103,11 @@ const settings = {
     seal.focus({preventScroll: true});
   }
 
-  function move(index, automatic = false) {
+  function move(index) {
     if (mode !== "open") return;
     index = clamp(index, 0, limit);
-    if (!automatic) {
-      playing = false;
-      pausedEffects = false;
-    }
     const distance = Math.abs(scroll - pos[index]);
     slide = index;
-    hold = 0;
     gesture = null;
     if (distance < 0.3 || reduced.matches) {
       transition = null;
@@ -157,36 +115,19 @@ const settings = {
       updateControls(true);
       return;
     }
-    const duration = automatic ? settings.scrollDuration :
-      clamp(0.42 + distance / 3000, 0.46, 1.65);
-    transition = {from: scroll, to: pos[index], elapsed: 0, duration, automatic};
-    updateControls();
-  }
-
-  function advance() {
-    if (slide === limit) replay();
-    else move(slide + 1);
-  }
-
-  function toggle() {
-    if (mode !== "open") return;
-    if (!playing && slide === limit) { replay(); return; }
-    playing = !playing;
-    pausedEffects = !playing;
-    if (playing && hold >= settings.readingTime[slide]) hold = 0;
+    const duration = clamp(0.42 + distance / 3000, 0.46, 1.65);
+    transition = {from: scroll, to: pos[index], elapsed: 0, duration};
     updateControls();
   }
 
   function liftGold() {
     if (slide !== 1 || foil >= 1 || mode !== "open") return;
     unsealing = true;
-    hold = 0;
-    pausedEffects = false;
     dirty = true;
   }
 
   function tick(dt) {
-    if (!pausedEffects) clock += dt;
+    clock += dt;
     if (mode === "opening") {
       opening += dt * 5 / settings.openingDuration;
       if (opening >= 4.97 || reduced.matches) finishOpening();
@@ -195,19 +136,12 @@ const settings = {
       const m = transition;
       m.elapsed += dt;
       const f = clamp(m.elapsed / m.duration);
-      const progress = m.automatic ? ease(f) : 1 - Math.pow(1 - f, 3.5);
+      const progress = 1 - Math.pow(1 - f, 3.5);
       scroll = m.from + (m.to - m.from) * progress;
       if (f === 1) {
         scroll = pos[slide];
         transition = null;
         updateControls(true);
-      }
-    } else if (playing && !gesture) {
-      hold += dt;
-      if (slide === 1 && hold > 3.3 && !unsealing && foil < 1) unsealing = true;
-      if (hold >= settings.readingTime[slide]) {
-        if (slide < limit) move(slide + 1, true);
-        else { playing = false; updateControls(); }
       }
     }
     if (unsealing && foil < 1) {
@@ -238,8 +172,6 @@ const settings = {
     const showLoc = mode === "open" && opening > 2.8 && locY < 1344 && locY > -1344;
     locationActions.hidden = !showLoc;
     if (showLoc) locationActions.style.transform = "translateY(" + (locY * 100 / 1344) + "%)";
-    const completion = playing && !transition ? hold / settings.readingTime[slide] : 0;
-    progress.style.transform = "scaleX(" + clamp(completion) + ")";
     dirty = false;
   }
 
@@ -250,9 +182,9 @@ const settings = {
     previousTime = now;
     const moving = transition || gesture || unsealing || mode === "opening";
     tick(dt);
-    const animating = !pausedEffects && !reduced.matches;
+    const animating = !reduced.matches;
     const due = now - lastRender > (mode === "sealed" ? 32 : 15);
-    if (dirty || moving || ((animating || playing) && due)) {
+    if (dirty || moving || (animating && due)) {
       paint();
       lastRender = now;
     }
@@ -299,7 +231,7 @@ const settings = {
   }
 
   frame.addEventListener("pointerdown", event => {
-    if (mode !== "open" || event.target.closest("nav") || event.target.closest("#locationActions") || !event.isPrimary || event.button !== 0) return;
+    if (mode !== "open" || event.target.closest("#locationActions") || !event.isPrimary || event.button !== 0) return;
     if (window.visualViewport && window.visualViewport.scale > 1.05) return;
     const p = point(event);
     const onDate = slide === 1 && !transition && !unsealing && foil < 1;
@@ -323,16 +255,13 @@ const settings = {
       g.moved = true;
       g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       if (!g.gold) {
-        playing = false;
         transition = null;
-        pausedEffects = false;
         updateControls();
       }
     }
     const time = performance.now();
     if (g.gold) {
       if (!unsealing && foil < 1) scratch(g.last, p);
-      hold = 0;
     } else {
       const scale = g.axis === "y" ? 1 : 1.45;
       const delta = (g.start[g.axis] - p[g.axis]) * scale;
@@ -354,7 +283,6 @@ const settings = {
     }
     if (!g.moved) {
       if (g.dateTap) liftGold();
-      else if (slide < limit && !transition) toggle();
     } else if (!g.gold) {
       const d = g.start[g.axis] - g.last[g.axis];
       const quick = performance.now() - g.when < 120 && Math.abs(g.velocity) > .48;
@@ -390,7 +318,7 @@ const settings = {
     const key = event.key;
     if (mode === "sealed" && (key === "Enter" || key === " ")) {
       event.preventDefault();
-      start(true);
+      start();
       return;
     }
     if (mode !== "open") return;
@@ -399,18 +327,12 @@ const settings = {
     else if (key === "Home") move(0);
     else if (key === "End") move(limit);
     else if (key === "Escape") replay();
-    else if (key === " " && event.target.tagName !== "BUTTON") toggle();
     else return;
     event.preventDefault();
   });
 
-  seal.addEventListener("click", event => start(event.detail === 0));
+  seal.addEventListener("click", () => start());
   reveal.addEventListener("click", event => { if (event.detail === 0) liftGold(); });
-  locationActions.querySelectorAll(".loc-btn--map").forEach(link => {
-    link.addEventListener("click", () => {
-      if (playing) { playing = false; pausedEffects = true; updateControls(); }
-    });
-  });
   locationActions.querySelectorAll(".loc-btn--copy").forEach(btn => {
     let timer = 0;
     btn.addEventListener("click", async () => {
@@ -441,16 +363,10 @@ const settings = {
       }, 2000);
     });
   });
-  play.addEventListener("click", toggle);
-  back.addEventListener("click", () => move(slide - 1));
-  next.addEventListener("click", advance);
   window.addEventListener("resize", resize);
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(frame);
   document.addEventListener("visibilitychange", restart);
-  reduced.addEventListener?.("change", () => {
-    if (reduced.matches) playing = false;
-    updateControls();
-  });
+  reduced.addEventListener?.("change", () => updateControls());
 
   async function init() {
     if (!ctx) throw new Error("Canvas is unavailable");
@@ -470,7 +386,7 @@ const settings = {
     updateControls();
     paint();
     main.setAttribute("data-loaded", "");
-    if (openPending) start(keyboardOpening);
+    if (openPending) start();
     restart();
   }
   init().catch(fallback);
