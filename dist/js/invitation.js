@@ -1,7 +1,11 @@
 /* Adjust the invitation here. Durations are in seconds. */
 const settings = {
   wedding: "2027-02-10T19:00:00+05:30",
+  autoplay: true,
   openingDuration: 3.9,
+  scrollDuration: 1.65,
+  // Cover, date interlude, family, engagement, wedding, RSVP, locations.
+  readingTime: [5.8, 7.8, 10.5, 8.2, 9.0, 9.0, 10.0],
   songTitle: "Aaj Sajeya",
   songStart: 0,
   pageNames: ["Cover", "Save the date", "Invitation", "Engagement and Lagan", "Wedding ceremony", "RSVP", "Locations"]
@@ -29,6 +33,7 @@ const settings = {
   const wedding = Date.parse(settings.wedding);
   const limit = settings.pageNames.length - 1;
   const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
+  const ease = x => x * x * x * (10 + x * (6 * x - 15));
   const create = (w, h) => {
     const c = document.createElement("canvas");
     c.width = w;
@@ -40,7 +45,7 @@ const settings = {
   const ctx = page.getContext("2d", {alpha: false});
   let sealRatio = 1, auraOffset = -1;
   let art, pos, frameID = 0, previousTime = 0, lastRender = 0;
-  let mode = "sealed", slide = 0, clock = 0;
+  let mode = "sealed", playing = false, slide = 0, clock = 0, hold = 0;
   let opening = 0, scroll = 0, transition = null, gesture = null;
   let foil = 0, unsealing = false, strokes = [], coverage = new Set();
   let seconds = 0, dirty = true;
@@ -163,13 +168,15 @@ const settings = {
   function finishOpening() {
     mode = main.dataset.state = "open";
     opening = 5;
+    hold = 0;
+    playing = settings.autoplay && !reduced.matches;
     updateControls(true);
   }
 
   function replay() {
     gesture = transition = null;
-    clock = opening = scroll = slide = foil = 0;
-    unsealing = false;
+    clock = opening = hold = scroll = slide = foil = 0;
+    playing = unsealing = false;
     strokes = [];
     coverage.clear();
     mode = main.dataset.state = "sealed";
@@ -180,11 +187,13 @@ const settings = {
     seal.focus({preventScroll: true});
   }
 
-  function move(index) {
+  function move(index, automatic = false) {
     if (mode !== "open") return;
     index = clamp(index, 0, limit);
+    if (!automatic) playing = false;
     const distance = Math.abs(scroll - pos[index]);
     slide = index;
+    hold = 0;
     gesture = null;
     if (distance < 0.3 || reduced.matches) {
       transition = null;
@@ -192,14 +201,16 @@ const settings = {
       updateControls(true);
       return;
     }
-    const duration = clamp(0.42 + distance / 3000, 0.46, 1.65);
-    transition = {from: scroll, to: pos[index], elapsed: 0, duration};
+    const duration = automatic ? settings.scrollDuration :
+      clamp(0.42 + distance / 3000, 0.46, 1.65);
+    transition = {from: scroll, to: pos[index], elapsed: 0, duration, automatic};
     updateControls();
   }
 
   function liftGold() {
     if (slide !== 1 || foil >= 1 || mode !== "open") return;
     unsealing = true;
+    hold = 0;
     dirty = true;
   }
 
@@ -213,12 +224,19 @@ const settings = {
       const m = transition;
       m.elapsed += dt;
       const f = clamp(m.elapsed / m.duration);
-      const progress = 1 - Math.pow(1 - f, 3.5);
+      const progress = m.automatic ? ease(f) : 1 - Math.pow(1 - f, 3.5);
       scroll = m.from + (m.to - m.from) * progress;
       if (f === 1) {
         scroll = pos[slide];
         transition = null;
         updateControls(true);
+      }
+    } else if (mode === "open" && playing && !gesture) {
+      hold += dt;
+      if (slide === 1 && hold > 3.3 && !unsealing && foil < 1) unsealing = true;
+      if (hold >= settings.readingTime[slide]) {
+        if (slide < limit) move(slide + 1, true);
+        else playing = false;
       }
     }
     if (unsealing && foil < 1) {
@@ -333,6 +351,7 @@ const settings = {
       g.moved = true;
       g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       if (!g.gold) {
+        playing = false;
         transition = null;
         updateControls();
       }
@@ -340,6 +359,7 @@ const settings = {
     const time = performance.now();
     if (g.gold) {
       if (!unsealing && foil < 1) scratch(g.last, p);
+      hold = 0;
     } else {
       const scale = g.axis === "y" ? 1 : 1.45;
       const delta = (g.start[g.axis] - p[g.axis]) * scale;
@@ -421,6 +441,9 @@ const settings = {
     playSong(false);
   });
   reveal.addEventListener("click", event => { if (event.detail === 0) liftGold(); });
+  locationActions.querySelectorAll(".loc-btn--map").forEach(link => {
+    link.addEventListener("click", () => { playing = false; });
+  });
   locationActions.querySelectorAll(".loc-btn--copy").forEach(btn => {
     let timer = 0;
     btn.addEventListener("click", async () => {
@@ -454,7 +477,10 @@ const settings = {
   window.addEventListener("resize", resize);
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(frame);
   document.addEventListener("visibilitychange", restart);
-  reduced.addEventListener?.("change", () => updateControls());
+  reduced.addEventListener?.("change", () => {
+    if (reduced.matches) playing = false;
+    updateControls();
+  });
 
   async function init() {
     if (!ctx) throw new Error("Canvas is unavailable");
